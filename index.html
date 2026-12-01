@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>AI査定</title>
+    <title data-i18n="index.title">AI査定</title>
 
     <!-- ===== ホーム画面に追加したときの設定 =====
          ・アドレスバー無しの全画面で開く(アプリっぽく見せる)
@@ -18,6 +18,7 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <meta name="theme-color" content="#ffffff">
+    <script src="i18n.js"></script>
     <script src="app-auth.js"></script>
     <script src="liff-select.js"></script>
 
@@ -51,19 +52,30 @@
         #linkStatus.error { background: #fff5f5; border-color: #feb2b2; color: #c53030; }
         .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(56,161,105,.3); border-radius: 50%; border-top-color: #38a169; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 6px; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        /* 言語の切り替え(🌐。i18n.js の mountPicker が中身を作る) */
+        .container { position: relative; }
+        .lang-picker { position: absolute; top: 12px; right: 12px; z-index: 10; text-align: right; }
+        .lang-btn { background: #edf2f7; color: #2d3748; border: 1px solid #e2e8f0; border-radius: 16px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+        .lang-list { position: absolute; right: 0; margin-top: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); padding: 6px; min-width: 190px; text-align: left; }
+        .lang-list button { display: block; width: 100%; background: none; border: none; text-align: left; padding: 10px 12px; font-size: 15px; color: #2d3748; border-radius: 6px; cursor: pointer; }
+        .lang-list button.sel { background: #ebf8ff; color: #2b6cb0; font-weight: bold; }
+        .lang-note { font-size: 11px; color: #718096; line-height: 1.5; padding: 6px 12px 4px; border-top: 1px solid #edf2f7; margin-top: 4px; }
+        #langFootNote { display: none; margin-top: 18px; font-size: 11px; color: #a0aec0; text-align: center; line-height: 1.6; }
         .retry-link { display: inline-block; margin-top: 12px; color: #3182ce; font-size: 13px; text-decoration: underline; cursor: pointer; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <img class="logo" src="icons/icon-192.png" alt="マナサポ AI査定">
-    <h1>マナサポ AI査定</h1>
+    <!-- 言語の切り替え(地球のマークを押すと一覧が出る。i18n.js) -->
+    <div class="lang-picker" id="langPicker"></div>
+    <img class="logo" src="icons/icon-192.png" alt="マナサポ AI査定" data-i18n-alt="app.name">
+    <h1 data-i18n="app.name">マナサポ AI査定</h1>
 
     <!-- 連携画面:ホーム画面から初めて開いたときだけ出す(最初の1回だけLINEと連携する) -->
     <div id="linkPanel">
-        <p>はじめに、<b>LINEと連携</b>してください。<br>(最初の1回だけです)</p>
-        <button class="link-btn" id="linkBtn" onclick="startLink()">LINEと連携する</button>
+        <p data-i18n="index.link.lead">はじめに、<b>LINEと連携</b>してください。<br>(最初の1回だけです)</p>
+        <button class="link-btn" id="linkBtn" onclick="startLink()" data-i18n="index.link.btn">LINEと連携する</button>
         <div id="linkStatus"></div>
     </div>
 
@@ -71,34 +83,44 @@
     <div id="menu">
     <a class="menu-btn btn-analyze" href="shouhinkaiseki.html">
         <span class="icon">🔍</span>
-        <span><div class="title">商品解析</div><div class="sub">写真を送ってAIが査定</div></span>
+        <span><div class="title" data-i18n="index.menu.analyze">商品解析</div><div class="sub" data-i18n="index.menu.analyze.sub">写真を送ってAIが査定</div></span>
     </a>
     <a class="menu-btn btn-history" href="searchresult.html">
         <span class="icon">📊</span>
-        <span><div class="title">解析の履歴</div><div class="sub">過去の解析結果を見る・出品依頼</div></span>
+        <span><div class="title" data-i18n="index.menu.history">解析の履歴</div><div class="sub" data-i18n="index.menu.history.sub">過去の解析結果を見る・出品依頼</div></span>
     </a>
     <a class="menu-btn btn-request" href="irailist.html">
         <span class="icon">📦</span>
-        <span><div class="title">依頼リスト</div><div class="sub">出品依頼の確認・修正</div></span>
+        <span><div class="title" data-i18n="index.menu.request">依頼リスト</div><div class="sub" data-i18n="index.menu.request.sub">出品依頼の確認・修正</div></span>
     </a>
     </div>
 
     <!-- 新しい公式LINEの LIFF から開かれ、目的のページへ移るのを待っているあいだだけ出す -->
-    <div id="liffWait" style="display:none; text-align:center; font-size:15px; line-height:1.9; color:#4a5568;">開いています...</div>
-    <div id="installHint">
+    <div id="liffWait" style="display:none; text-align:center; font-size:15px; line-height:1.9; color:#4a5568;" data-i18n="index.opening">開いています...</div>
+    <div id="installHint" data-i18n="index.install">
         <b>ホーム画面に追加すると、次からアイコン1つで開けます。</b><br>
         iPhone:下の共有ボタン(□に↑)→「ホーム画面に追加」<br>
         Android:右上の︙メニュー →「ホーム画面に追加」
     </div>
+    <!-- 日本語以外のときだけ出す「正式なものは日本語です」 -->
+    <div id="langFootNote"></div>
 </div>
 
 <script>
+// ===== 言語の切り替え(i18n.js)。日本語以外のときは、下に「正式なものは日本語です」を出す =====
+I18n.mountPicker(document.getElementById('langPicker'));
+if (I18n.lang !== 'ja') {
+    const note = document.getElementById('langFootNote');
+    note.textContent = I18n.t('lang.note', '');
+    note.style.display = 'block';
+}
+
 // ===== 新しい公式LINE(@525iwdlq)の LIFF から開かれたとき(liff-select.js) =====
 // LIFF のエンドポイントがこのトップなので、LINE はまずここを ?liff.state=/ページ名 付きで開く。
 // ここで liff.init() すると目的のページへ移るので、メニューは出さずに待つ。
 const openedByLiff = LiffSelect.handleEndpoint(() => {
-    document.getElementById('liffWait').innerHTML =
-        'LINEの画面を開けませんでした。<br>お手数ですが、画面を閉じてもう一度開き直してください。';
+    document.getElementById('liffWait').innerHTML = I18n.t('index.liffError',
+        'LINEの画面を開けませんでした。<br>お手数ですが、画面を閉じてもう一度開き直してください。');
 });
 if (openedByLiff) {
     document.getElementById('menu').style.display = 'none';
@@ -139,9 +161,10 @@ function startLink() {
 // 連携ページが済むのを待つ(3秒おきにGASへ問い合わせ。アプリに戻ってきた瞬間にも確認)
 function waitForLink() {
     document.getElementById('linkBtn').disabled = true;
-    setStatus('<span class="spinner"></span>LINEの画面で連携しています。<br>' +
-              '「連携が完了しました」と出たら、<b>この「AI査定」アプリに戻って</b>ください。<br>' +
-              '<span class="retry-link" onclick="resetLink()">うまくいかないときは、やり直す</span>');
+    setStatus('<span class="spinner"></span>' + I18n.t('index.link.waiting',
+              'LINEの画面で連携しています。<br>' +
+              '「連携が完了しました」と出たら、<b>この「AI査定」アプリに戻って</b>ください。') + '<br>' +
+              '<span class="retry-link" onclick="resetLink()">' + I18n.t('index.link.retryHelp', 'うまくいかないときは、やり直す') + '</span>');
     if (linkTimer) clearInterval(linkTimer);
     linkTimer = setInterval(pollLink, 3000);
     pollLink();
@@ -163,9 +186,9 @@ async function pollLink() {
     }
     document.getElementById('linkBtn').disabled = false;
     if (result === "none") {
-        setStatus('時間が経ったため、連携をやり直してください。<br>もう一度「LINEと連携する」を押してください。', true);
+        setStatus(I18n.t('index.link.expired', '時間が経ったため、連携をやり直してください。<br>もう一度「LINEと連携する」を押してください。'), true);
     } else {
-        setStatus(result + '<br><span class="retry-link" onclick="resetLink()">やり直す</span>', true);
+        setStatus(I18n.msg(result) + '<br><span class="retry-link" onclick="resetLink()">' + I18n.t('index.link.retry', 'やり直す') + '</span>', true);
     }
 }
 
