@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>商品分析・査定サポート</title>
+    <title data-i18n="kaiseki.title">商品分析・査定サポート</title>
     <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <script src="i18n.js"></script>
     <script src="app-auth.js"></script>
     <script src="liff-select.js"></script>
     <style>
@@ -48,7 +49,7 @@
 
 <!-- ホーム画面のアイコンから開いたときだけ出す「メニューに戻る」
      (全画面表示ではブラウザの戻るボタンが無いため。LINEから開いたときは出さない) -->
-<a id="backToMenu" href="./" style="display:none; margin: 0 auto 10px; max-width: 500px; color: #3182ce; font-size: 14px; font-weight: bold; text-decoration: none; padding: calc(4px + env(safe-area-inset-top)) 4px 4px;">← メニューに戻る</a>
+<a id="backToMenu" href="./" style="display:none; margin: 0 auto 10px; max-width: 500px; color: #3182ce; font-size: 14px; font-weight: bold; text-decoration: none; padding: calc(4px + env(safe-area-inset-top)) 4px 4px;" data-i18n="common.back">← メニューに戻る</a>
 <script>
 if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
     document.getElementById('backToMenu').style.display = 'block';
@@ -56,13 +57,13 @@ if (window.navigator.standalone === true || window.matchMedia('(display-mode: st
 </script>
 
 <div class="container">
-    <h2>商品分析・査定サポート</h2>
+    <h2 data-i18n="kaiseki.title">商品分析・査定サポート</h2>
 
     <!-- LINE認証に失敗したときだけ表示する -->
     <div id="authError"></div>
 
     <div class="form-group">
-        <div class="upload-trigger-btn" onclick="document.getElementById('bulkFiles').click()">
+        <div class="upload-trigger-btn" onclick="document.getElementById('bulkFiles').click()" data-i18n="kaiseki.pick">
             📸 画像を選択（最大6枚）
         </div>
         <input type="file" id="bulkFiles" accept="image/*" multiple style="display: none;" onclick="clearAllPreviousState()" onchange="handleFileSelect(this)">
@@ -78,48 +79,48 @@ if (window.navigator.standalone === true || window.matchMedia('(display-mode: st
     </div>
     
     <div class="form-group">
-        <label>💬 コメント（状態・暫定卸値 etc.）【任意】</label>
-        <textarea id="userComment" placeholder="例：暫定卸値5000円、傷なし美品、箱付き"></textarea>
+        <label data-i18n="kaiseki.comment">💬 コメント（状態・暫定卸値 etc.）【任意】</label>
+        <textarea id="userComment" placeholder="例：暫定卸値5000円、傷なし美品、箱付き" data-i18n-ph="kaiseki.comment.ph"></textarea>
     </div>
     
-    <button id="submitBtn" onclick="startAnalysis()">🔍 分析スタート</button>
+    <button id="submitBtn" onclick="startAnalysis()" data-i18n="kaiseki.start">🔍 分析スタート</button>
     
     <div id="loading">
         <div class="spinner"></div>
-        <div id="loading-text">画像をアップロード中...</div>
+        <div id="loading-text" data-i18n="kaiseki.uploading">画像をアップロード中...</div>
     </div>
 
     <div id="result-box">
-        <div class="result-title">📊 分析結果</div>
+        <div class="result-title" data-i18n="kaiseki.result">📊 分析結果</div>
         
         <div class="result-item">
-            <div class="result-label">特定された商品名</div>
+            <div class="result-label" data-i18n="result.name">特定された商品名</div>
             <div class="result-value" id="res-name" style="font-weight: bold;">-</div>
         </div>
 
         <div class="result-item">
-            <div class="result-label" style="background-color: #feebc8; color: #c05621;">💡 買取専門店向けアドバイス</div>
+            <div class="result-label" style="background-color: #feebc8; color: #c05621;" data-i18n="result.purchase">💡 買取専門店向けアドバイス</div>
             <div class="result-value" id="res-purchase-advice">-</div>
         </div>
 
         <hr style="border: 0; border-top: 1px dashed #e2e8f0; margin: 20px 0;">
 
         <div class="result-item">
-            <div class="result-label">ヤフオク落札相場予想価格帯</div>
+            <div class="result-label" data-i18n="result.price">ヤフオク落札相場予想価格帯</div>
             <div class="result-value price-highlight" id="res-price">-</div>
         </div>
         
         <div class="result-item">
-            <div class="result-label">ヤフオク出品オススメ度</div>
+            <div class="result-label" data-i18n="result.stars">ヤフオク出品オススメ度</div>
             <div class="result-value stars" id="res-stars">-</div>
         </div>
         
         <div class="result-item">
-            <div class="result-label" style="background-color: #e9d8fd; color: #6b46c1;">🔨 ヤフオク出品アドバイス</div>
+            <div class="result-label" style="background-color: #e9d8fd; color: #6b46c1;" data-i18n="result.yahoo">🔨 ヤフオク出品アドバイス</div>
             <div class="result-value" id="res-yahoo-advice">-</div>
         </div>
         
-        <a id="marketBtn" href="#" target="_blank" style="display: none;">📊 ヤフオク落札相場を直接確認</a>
+        <a id="marketBtn" href="#" target="_blank" style="display: none;" data-i18n="result.market">📊 ヤフオク落札相場を直接確認</a>
     </div>
 </div>
 
@@ -175,7 +176,7 @@ window.onload = function() {
 // （LINE IDが無いまま送信すると、誰の分析か分からないデータになるため）
 function showAuthError() {
     const box = document.getElementById('authError');
-    box.innerText = "LINEの認証に失敗しました。\nお手数ですが、画面を閉じてもう一度開き直してください。";
+    box.innerText = I18n.t('common.authError', "LINEの認証に失敗しました。\nお手数ですが、画面を閉じてもう一度開き直してください。");
     box.style.display = 'block';
 
     document.getElementById('submitBtn').disabled = true;
@@ -270,7 +271,7 @@ function handleFileSelect(input) {
         if (selectedFilesArray.length < 6) {
             selectedFilesArray.push(file);
         } else {
-            alert("画像は最大6枚までしか登録できません。");
+            alert(I18n.t('kaiseki.max6', "画像は最大6枚までしか登録できません。"));
             break;
         }
     }
@@ -337,12 +338,12 @@ function resizeAndGetBase64(file) {
 // 分析スタート
 async function startAnalysis() {
     if (selectedFilesArray.length === 0) {
-        alert('最低1枚は画像を選んでください！');
+        alert(I18n.t('kaiseki.need1', '最低1枚は画像を選んでください！'));
         return;
     }
 
     if (!globalLineId) {
-        alert('LINE IDを取得中です。数秒待ってから再度「分析スタート」を押してください。');
+        alert(I18n.t('kaiseki.wait', 'LINE IDを取得中です。数秒待ってから再度「分析スタート」を押してください。'));
         return;
     }
     
@@ -354,7 +355,7 @@ async function startAnalysis() {
     btn.disabled = true;
     loading.style.display = 'block';
     resultBox.style.display = 'none';
-    document.getElementById('loading-text').innerText = "画像を圧縮・送信中...";
+    document.getElementById('loading-text').innerText = I18n.t('kaiseki.sending', "画像を圧縮・送信中...");
 
     try {
         const filesToSend = [];
@@ -364,14 +365,15 @@ async function startAnalysis() {
             filesToSend.push({ image: b64, name: f.name });
         }
         
-        document.getElementById('loading-text').innerText = "AIが分析しています（約20〜30秒）";
+        document.getElementById('loading-text').innerText = I18n.t('kaiseki.analyzing', "AIが分析しています（約20〜30秒）");
 
         const requestId = createRequestId();
         const payload = {
             requestId: requestId,
             lineId: globalLineId,
             comment: comment, 
-            files: filesToSend 
+            files: filesToSend,
+            lang: I18n.lang // AIの答えの言語(GASの 言語.js。日本語なら今までどおり)
         };
         const formBody = 'data=' + encodeURIComponent(JSON.stringify(withIdToken(payload)));
         
@@ -386,7 +388,7 @@ async function startAnalysis() {
         checkResultInterval(requestId);
 
     } catch (error) {
-        alert('エラーが発生しました: ' + error.toString());
+        alert(I18n.t('common.error', 'エラーが発生しました: ') + error.toString());
         btn.disabled = false;
         loading.style.display = 'none';
     }
@@ -409,7 +411,7 @@ function checkResultInterval(requestId) {
         if (attemptCount > 60) { 
             clearInterval(resultCheckTimer);
             resultCheckTimer = null;
-            alert("処理がタイムアウトしました。しばらく経ってから再度お試しください。");
+            alert(I18n.t('kaiseki.timeout', "処理がタイムアウトしました。しばらく経ってから再度お試しください。"));
             document.getElementById('submitBtn').disabled = false;
             document.getElementById('loading').style.display = 'none';
             return;
@@ -436,7 +438,12 @@ function checkResultInterval(requestId) {
                 clearInterval(resultCheckTimer);
                 resultCheckTimer = null;
                 
-                document.getElementById('res-name').innerText = result.productName || "不明";
+                // 日本語以外を選んだときは、訳の商品名の下に日本語の商品名(ヤフオクで探すときの名前)も出す
+                const jaName = result.productName || I18n.t('kaiseki.unknown', "不明");
+                document.getElementById('res-name').innerText =
+                    (result.productNameLocal && result.productNameLocal !== result.productName)
+                        ? result.productNameLocal + "\n(" + jaName + ")"
+                        : jaName;
                 document.getElementById('res-purchase-advice').innerText = result.purchase_advice || "-";
                 document.getElementById('res-price').innerText = result.price_range || "-";
                 document.getElementById('res-stars').innerText = result.starRating || "-";
@@ -462,7 +469,7 @@ function checkResultInterval(requestId) {
                 clearInterval(resultCheckTimer);
                 resultCheckTimer = null;
                 
-                alert(result.message || "エラーが発生しました。");
+                alert(I18n.msg(result.message) || I18n.t('common.errorShort', "エラーが発生しました。"));
                 
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('submitBtn').disabled = false;
